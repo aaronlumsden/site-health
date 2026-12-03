@@ -53,3 +53,11 @@ it('leaves out checks listed in except', function () {
         ->not->toContain('Queue')
         ->not->toContain('UsedDiskSpace');
 });
+
+it('reads except from HEALTH_EXCEPT', function () {
+    putenv('HEALTH_EXCEPT=Queue, Schedule');
+    $config = require __DIR__.'/../config/site-health.php';
+    putenv('HEALTH_EXCEPT');
+
+    expect($config['except'])->toBe(['Queue', 'Schedule']);
+});

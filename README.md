@@ -41,4 +41,4 @@ curl -H "Authorization: Bearer $HEALTH_TOKEN" https://example.com/health
 
 `status` is `ok`, `warning` or `failed`. The response is 503 when anything failed, 200 otherwise, and 404 without the right token. Results are cached for 20 seconds.
 
-Spatie's own mail notifications and database result store are switched off (the outside monitor alerts), unless the app has published `config/health.php`. Leave a check out with `site-health.except`, e.g. `['Queue']`, after publishing `config/site-health.php`.
+Spatie's own mail notifications and database result store are switched off (the outside monitor alerts), unless the app has published `config/health.php`. Leave checks out with `HEALTH_EXCEPT=Queue,Schedule` in `.env` (names as they appear in the JSON).

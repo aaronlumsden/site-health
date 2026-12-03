@@ -14,9 +14,9 @@ return [
     'cache_seconds' => 20,
 
     /*
-     * Check names to leave out, e.g. ['Queue', 'Reverb'].
+     * Check names to leave out, e.g. ['Queue', 'Reverb'], or HEALTH_EXCEPT=Queue,Schedule in .env.
      */
-    'except' => [],
+    'except' => array_values(array_filter(array_map('trim', explode(',', (string) env('HEALTH_EXCEPT', ''))))),
 
     'disk' => [
         'warn_above_percent' => 80,
