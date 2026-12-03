@@ -6,8 +6,8 @@ A `/health` endpoint for Laravel apps, built on [spatie/laravel-health](https://
 |---|---|
 | Database, Cache, Disk, Scheduler | always |
 | Queue (a heartbeat job must be processed within 5 minutes) | queue is not `sync` |
-| Redis | cache, queue, session or broadcasting uses Redis, or Horizon is installed |
-| Horizon | Horizon is installed |
+| Redis | cache, queue, session or broadcasting uses Redis |
+| Horizon | Horizon is installed and the default queue is on Redis |
 | Meilisearch | `scout.driver` is `meilisearch` |
 | Reverb | the default broadcaster is Reverb |
 | Debug mode | `APP_ENV=production` |

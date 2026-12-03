@@ -45,7 +45,7 @@ class CheckPicker
                 ->failWhenHealthJobTakesLongerThanMinutes((int) $this->config->get('site-health.queue_max_minutes', 5));
         }
 
-        if (class_exists(\Laravel\Horizon\Horizon::class)) {
+        if ($this->usesHorizon()) {
             $checks[] = HorizonCheck::new();
         }
 
@@ -79,7 +79,15 @@ class CheckPicker
             $this->config->get('broadcasting.connections.'.$this->config->get('broadcasting.default').'.driver'),
         ];
 
-        return in_array('redis', $stores, true) || class_exists(\Laravel\Horizon\Horizon::class);
+        return in_array('redis', $stores, true);
+    }
+
+    /** Horizon only runs Redis queues, so an installed Horizon with a database queue is unused. */
+    private function usesHorizon(): bool
+    {
+        $driver = $this->config->get('queue.connections.'.$this->config->get('queue.default').'.driver');
+
+        return class_exists(\Laravel\Horizon\Horizon::class) && $driver === 'redis';
     }
 
     private function usesReverb(): bool
