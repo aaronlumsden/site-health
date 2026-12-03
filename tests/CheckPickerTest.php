@@ -12,7 +12,7 @@ function pickedNames(array $config = []): array
 
 it('always checks the database, cache, disk and scheduler', function () {
     expect(pickedNames(['queue.default' => 'sync']))
-        ->toBe(['Database', 'Cache', 'UsedDiskSpace', 'Schedule']);
+        ->toBe(['Database', 'Cache', 'Disk', 'Schedule']);
 });
 
 it('checks the queue unless it is sync', function () {
@@ -49,9 +49,9 @@ it('checks debug mode in production only', function () {
 });
 
 it('leaves out checks listed in except', function () {
-    expect(pickedNames(['site-health.except' => ['queue', 'UsedDiskSpace']]))
+    expect(pickedNames(['site-health.except' => ['queue', 'Disk']]))
         ->not->toContain('Queue')
-        ->not->toContain('UsedDiskSpace');
+        ->not->toContain('Disk');
 });
 
 it('reads except from HEALTH_EXCEPT', function () {
@@ -60,4 +60,10 @@ it('reads except from HEALTH_EXCEPT', function () {
     putenv('HEALTH_EXCEPT');
 
     expect($config['except'])->toBe(['Queue', 'Schedule']);
+});
+
+it('reads disk usage without shelling out', function () {
+    $result = (new \AaronLumsden\SiteHealth\DiskSpaceCheck)->path(sys_get_temp_dir())->run();
+
+    expect($result->getShortSummary())->toMatch('/^\d+%$/');
 });

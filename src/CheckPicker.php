@@ -14,7 +14,6 @@ use Spatie\Health\Checks\Checks\QueueCheck;
 use Spatie\Health\Checks\Checks\RedisCheck;
 use Spatie\Health\Checks\Checks\ReverbCheck;
 use Spatie\Health\Checks\Checks\ScheduleCheck;
-use Spatie\Health\Checks\Checks\UsedDiskSpaceCheck;
 
 /**
  * Chooses the checks an app needs from its own configuration, so the same
@@ -30,11 +29,10 @@ class CheckPicker
         $checks = [
             DatabaseCheck::new()->connectionName((string) $this->config->get('database.default')),
             CacheCheck::new(),
-            UsedDiskSpaceCheck::new()
-                ->filesystemName(base_path())
-                ->warnWhenUsedSpaceIsAbovePercentage((int) $this->config->get('site-health.disk.warn_above_percent', 80))
-                ->failWhenUsedSpaceIsAbovePercentage((int) $this->config->get('site-health.disk.fail_above_percent', 90))
-                ->label('Disk'),
+            DiskSpaceCheck::new()
+                ->path(base_path())
+                ->warnAbove((int) $this->config->get('site-health.disk.warn_above_percent', 80))
+                ->failAbove((int) $this->config->get('site-health.disk.fail_above_percent', 90)),
             ScheduleCheck::new()->heartbeatMaxAgeInMinutes(2)->label('Scheduler'),
         ];
 

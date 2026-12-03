@@ -21,7 +21,7 @@ it('reports every check with its status', function () {
 
     $response->assertJsonStructure([
         'status', 'app', 'environment', 'checked_at',
-        'checks' => [['name', 'label', 'status', 'summary', 'message', 'ms']],
+        'checks' => [['name', 'label', 'status', 'summary', 'message', 'meta', 'ms']],
     ]);
 
     $checks = collect($response->json('checks'))->keyBy('name');
@@ -37,7 +37,7 @@ it('fails with 503 when the scheduler and queue have never run', function () {
 
 it('is healthy once the heartbeats have run', function () {
     config(['queue.default' => 'sync']);
-    config(['site-health.except' => ['UsedDiskSpace']]); // the test machine's disk is not ours to judge
+    config(['site-health.except' => ['Disk']]); // the test machine's disk is not ours to judge
     app(\Spatie\Health\Health::class)->clearChecks()->checks(app(\AaronLumsden\SiteHealth\CheckPicker::class)->pick());
 
     Artisan::call('site-health:heartbeat');

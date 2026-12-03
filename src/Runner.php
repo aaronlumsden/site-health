@@ -52,6 +52,7 @@ class Runner
             'status' => self::statusOf($result),
             'summary' => $result->getShortSummary(),
             'message' => $result->getNotificationMessage(),
+            'meta' => (object) $result->meta,
             'ms' => (int) round((hrtime(true) - $started) / 1e6),
         ];
     }
