@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Health\Checks\Check;
 use Spatie\Health\Health;
+use Spatie\Health\Jobs\HealthQueueJob;
 use Spatie\Health\ResultStores\InMemoryHealthResultStore;
 
 class SiteHealthServiceProvider extends ServiceProvider
@@ -22,6 +23,7 @@ class SiteHealthServiceProvider extends ServiceProvider
         $this->publishes([__DIR__.'/../config/site-health.php' => config_path('site-health.php')], 'site-health-config');
 
         $this->quietenSpatieDefaults();
+        $this->keepHeartbeatOutOfTenancy();
 
         // Register after every other provider has booted, so an app that
         // registers its own Spatie checks keeps them and we only add the rest.
@@ -43,6 +45,24 @@ class SiteHealthServiceProvider extends ServiceProvider
             $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
                 $schedule->command('site-health:heartbeat')->everyMinute();
             });
+        }
+    }
+
+    /**
+     * spatie/laravel-multitenancy makes every job tenant-aware by default,
+     * which rejects the heartbeat job (it belongs to no tenant).
+     */
+    private function keepHeartbeatOutOfTenancy(): void
+    {
+        if (! config()->has('multitenancy')) {
+            return;
+        }
+
+        $jobs = (array) config('multitenancy.not_tenant_aware_jobs', []);
+
+        if (! in_array(HealthQueueJob::class, $jobs, true)) {
+            $jobs[] = HealthQueueJob::class;
+            config(['multitenancy.not_tenant_aware_jobs' => $jobs]);
         }
     }
 

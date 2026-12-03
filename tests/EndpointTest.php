@@ -97,3 +97,21 @@ it('turns off spatie mail notifications and the database result store', function
     expect(config('health.notifications.enabled'))->toBeFalse()
         ->and(config('health.result_stores'))->toBe([\Spatie\Health\ResultStores\InMemoryHealthResultStore::class]);
 });
+
+it('keeps check meta intact when served from the cache', function () {
+    config(['cache.serializable_classes' => false]);
+
+    $this->getJson('/health', ['Authorization' => 'Bearer secret-token']);
+    $cached = $this->getJson('/health', ['Authorization' => 'Bearer secret-token']);
+
+    $queue = collect($cached->json('checks'))->firstWhere('name', 'Queue');
+    expect($queue['meta'])->toBe(['The `default` queue did not run yet.']);
+});
+
+it('marks the heartbeat job as not tenant aware when multitenancy is installed', function () {
+    config(['multitenancy' => ['not_tenant_aware_jobs' => []]]);
+
+    (new \AaronLumsden\SiteHealth\SiteHealthServiceProvider(app()))->boot();
+
+    expect(config('multitenancy.not_tenant_aware_jobs'))->toContain(HealthQueueJob::class);
+});
